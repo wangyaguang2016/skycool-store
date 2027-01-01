@@ -522,7 +522,7 @@ function waLink(name){
 }
 function cardHTML(p){
   return `<article class="card" data-id="${p.id}">
-    <div class="card-img"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
+    <div class="card-img"><img src="${p.img}" alt="${p.name}"></div>
     <div class="card-body">
       <span class="card-cat">${cats[p.cat].label}</span>
       <h3>${p.name}</h3>
