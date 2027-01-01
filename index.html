@@ -584,10 +584,21 @@ const burger = document.getElementById("burger");
 const menu = document.getElementById("menu");
 burger.addEventListener("click", () => menu.classList.toggle("open"));
 menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { menu.classList.remove("open"); gaEvent('nav_click', {link:a.getAttribute('href'), location:'header'}); }));
-document.querySelectorAll(".contact-link").forEach(a => a.addEventListener("click", () => gaEvent('contact_click', {channel: a.href.startsWith('mailto:') ? 'email' : 'whatsapp', location:'contact_strip'})));
-document.getElementById("ctaWa").addEventListener("click", () => gaEvent('contact_click', {channel:'whatsapp', location:'cta'}));
-const fab = document.getElementById("waFab");
-if(fab) fab.addEventListener("click", () => gaEvent('contact_click', {channel:'whatsapp', location:'fab'}));
+document.addEventListener("click", e=>{
+  const a = e.target.closest("a[href]");
+  if(!a) return;
+  const isWa = a.href.includes("wa.me"), isMail = a.href.startsWith("mailto:");
+  if(!isWa && !isMail) return;
+  if(a.closest(".modal-actions")) return; // 产品询价按钮已单独上报 start_inquiry
+  const channel = isMail ? "email" : "whatsapp";
+  let location = "other";
+  if(a.closest(".contact-strip")) location = "contact_strip";
+  else if(a.closest(".cta")) location = "cta";
+  else if(a.closest(".wa-fab")) location = "fab";
+  else if(a.closest("footer")) location = "footer";
+  gaEvent('contact_click', {channel, location});
+  gaEvent('start_inquiry', {channel, location, product_id:'', product_name:'', product_category:''});
+});
 renderGrids();
 document.getElementById("year").textContent = new Date().getFullYear();
 </script>
